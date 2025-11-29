@@ -1,0 +1,147 @@
+﻿<Window x:Class="WpfApp2.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OCR Auto Clicker - Kịch bản Click tùy chỉnh" Height="600" Width="600" Topmost="True">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- 1. Vùng OCR -->
+            <RowDefinition Height="Auto"/>
+            <!-- 2. Từ khóa -->
+            <RowDefinition Height="*"/>
+            <!-- 3. Kịch bản Click -->
+            <RowDefinition Height="Auto"/>
+            <!-- 4. Start/Log -->
+        </Grid.RowDefinitions>
+
+        <!-- 1. Cấu hình vùng quét -->
+        <GroupBox Header="1. Cấu hình vùng quét (Từ điểm A đến B)" Grid.Row="0" Margin="0,0,0,5">
+            <StackPanel>
+                <TextBlock Name="lblMousePos" 
+                           Text="Tọa độ chuột: X=0, Y=0" 
+                           Foreground="Red" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,2"/>
+                <Grid Margin="5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="2">
+                        <TextBlock Text="X1 (A):"/>
+                        <TextBox Name="txtX1" Text="2982"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="2">
+                        <TextBlock Text="Y1 (A):"/>
+                        <TextBox Name="txtY1" Text="532"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="2">
+                        <TextBlock Text="X2 (B):"/>
+                        <TextBox Name="txtX2" Text="3317"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Margin="2">
+                        <TextBlock Text="Y2 (B):"/>
+                        <TextBox Name="txtY2" Text="555"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </GroupBox>
+
+        <!-- 2. Từ khóa -->
+        <Grid Grid.Row="1" Margin="0,0,0,5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="2. Từ khóa:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <TextBox Grid.Column="1" Name="txtKeyword" Text="OK" FontWeight="Bold"/>
+            <CheckBox Grid.Column="2" Name="chkExactMatch" Content="Chính xác 100%" IsChecked="True" Margin="10,0,0,0" VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- 3. Cấu hình kịch bản Click -->
+        <GroupBox Header="3. Hành động khi tìm thấy (Kịch bản Click)" Grid.Row="2" Margin="0,0,0,5">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Lựa chọn chế độ -->
+                <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,5">
+                    <RadioButton Name="rbClickOCR" Content="Click vào vị trí chữ tìm thấy" GroupName="ClickMode" IsChecked="True"/>
+                    <RadioButton Name="rbClickCustom" Content="Chạy danh sách bên dưới" GroupName="ClickMode" Margin="15,0,0,0"/>
+                </StackPanel>
+
+                <!-- Form thêm bước -->
+                <Grid Grid.Row="1" IsEnabled="{Binding ElementName=rbClickCustom, Path=IsChecked}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <!-- X -->
+                        <ColumnDefinition Width="Auto"/>
+                        <!-- Y -->
+                        <ColumnDefinition Width="Auto"/>
+                        <!-- Delay -->
+                        <ColumnDefinition Width="Auto"/>
+                        <!-- Unit -->
+                        <ColumnDefinition Width="*"/>
+                        <!-- Buttons -->
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="2">
+                        <TextBlock Text="Click X:" FontSize="10"/>
+                        <TextBox Name="txtActionX" Width="50" Text="0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="2">
+                        <TextBlock Text="Click Y:" FontSize="10"/>
+                        <TextBox Name="txtActionY" Width="50" Text="0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="2">
+                        <TextBlock Text="Chờ sau click:" FontSize="10"/>
+                        <TextBox Name="txtActionDelay" Width="60" Text="1000"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Margin="2" VerticalAlignment="Bottom">
+                        <ComboBox Name="cbUnit" SelectedIndex="0" Width="50">
+                            <ComboBoxItem Content="ms"/>
+                            <ComboBoxItem Content="s"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,2">
+                        <Button Content="Thêm bước" Name="btnAddStep" Width="80" Click="BtnAddStep_Click" Margin="5,0"/>
+                        <Button Content="Xóa hết" Name="btnClearSteps" Width="60" Click="BtnClearSteps_Click"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Danh sách các bước -->
+                <ListBox Grid.Row="2" Name="lstActions" Margin="0,5,0,0" Background="#FAFAFA" 
+                         IsEnabled="{Binding ElementName=rbClickCustom, Path=IsChecked}">
+                    <!-- Item sẽ được thêm bằng code C# -->
+                </ListBox>
+            </Grid>
+        </GroupBox>
+
+        <!-- 4. Log và Điều khiển -->
+        <Grid Grid.Row="3">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="80"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button Name="btnTest" Content="Test Chụp &amp; OCR" Margin="0,0,5,0" Click="BtnTest_Click"/>
+                <Button Name="btnToggle" Grid.Column="1" Content="BẮT ĐẦU AUTO" Click="BtnToggle_Click" Background="#FFDDDDDD" FontWeight="Bold"/>
+            </Grid>
+
+            <StackPanel Grid.Row="1">
+                <TextBlock Name="lblStatus" Text="Trạng thái: Đang chờ..." Foreground="Blue" FontWeight="Bold" Margin="0,0,0,2"/>
+                <TextBox Name="txtLog" IsReadOnly="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" Background="#F0F0F0" Height="60"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
